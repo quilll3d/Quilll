@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kostrate // 3D_ARTIST</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+	<link rel="icon" type="image/x-icon" href="images/favicon.png">
+
+    <style>
+        :root {
+            /* Default Theme (Cyber) */
+            --bg-deep: #020005;
+            --bg-panel: #150524;
+            --border-main: #9d4edd;
+            --border-light: #c77dff;
+            --accent-pink: #f72585;
+            --accent-cyan: #4cc9f0;
+            --text-glow: #e0aaff;
+            --tray-bg: #0a0212;
+            --star-color: 255, 255, 255;
+            --scanline-opacity: 1;
+        }
+
+        /* Theme 2: Matrix (Green) */
+        [data-theme="matrix"] {
+            --bg-deep: #000500;
+            --bg-panel: #051405;
+            --border-main: #008f11;
+            --border-light: #00ff41;
+            --accent-pink: #00ff00;
+            --accent-cyan: #50ff50;
+            --text-glow: #aaffaa;
+            --tray-bg: #001100;
+            --star-color: 0, 255, 0;
+        }
+
+        /* Theme 3: Retro (Amber) */
+        [data-theme="retro"] {
+            --bg-deep: #1a1000;
+            --bg-panel: #2e1c00;
+            --border-main: #ff6600;
+            --border-light: #ffae00;
+            --accent-pink: #ffcc00;
+            --accent-cyan: #ffddaa;
+            --text-glow: #ffae00;
+            --tray-bg: #1a1000;
+            --star-color: 255, 200, 0;
+        }
+
+		/* Theme 4: Polar (Light - Ice) */
+        [data-theme="polar"] {
+            --bg-deep: #e0f7fa;
+            --bg-panel: #ffffff;
+            --border-main: #00bcd4;
+            --border-light: #4dd0e1;
+            --accent-pink: #0097a7;
+            --accent-cyan: #006064;
+            --text-glow: #000000;
+            --tray-bg: #e0f7fa;
+            --star-color: 0, 0, 0;
+        }
+
+        /* Theme 5: Paper (Light - Blueprint) */
+        [data-theme="paper"] {
+            --bg-deep: #fdfbf7;
+            --bg-panel: #fffcf0;
+            --border-main: #333333;
+            --border-light: #555555;
+            --accent-pink: #d32f2f;
+            --accent-cyan: #1976d2;
+            --text-glow: #212121;
+            --tray-bg: #f0ebe0;
+            --star-color: 50, 50, 50;
+        }
+
+        * { box-sizing: border-box; user-select: none; }
+        
+        body {
+            margin: 0; overflow: hidden; background-color: var(--bg-deep);
+            font-family: 'VT323', monospace; color: var(--text-glow);
+            height: 100vh; width: 100vw; 
+            background: radial-gradient(circle at 50% 120%, var(--bg-panel) 0%, var(--bg-deep) 70%);
+            transition: background 0.5s, color 0.5s;
+            /* CUSTOM RETRO CURSOR */
+            cursor: crosshair;
+        }
+
+        /* POINTER CURSORS FOR INTERACTABLES */
+        .icon, button, .win-btn, .start-item, .g-folder, .gallery-rect, i, input[type=range] {
+            cursor: pointer; 
+        }
+
+        /* --- SCROLLBARS --- */
+        ::-webkit-scrollbar { width: 10px; background: rgba(0,0,0,0.1); }
+        ::-webkit-scrollbar-track { border-left: 1px solid var(--border-main); }
+        ::-webkit-scrollbar-thumb { background: var(--border-main); border: 1px solid var(--bg-panel); }
+        ::-webkit-scrollbar-thumb:hover { background: var(--accent-pink); }
+
+        /* --- EFFECTS --- */
+        .scanlines {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0) 50%, rgba(0,0,0,0.1) 50%, rgba(0,0,0,0.1));
+            background-size: 100% 4px; z-index: 9999; pointer-events: none;
+            opacity: var(--scanline-opacity); transition: opacity 0.5s;
+        }
+        .vignette {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            box-shadow: inset 0 0 150px rgba(0,0,0,0.8);
+            z-index: 9999; pointer-events: none;
+        }
+        .noise {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            opacity: 0.03; z-index: 9998; pointer-events: none;
+            background-image: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADIAAAAyBAMAAADsEZWCAAAAGFBMVEUAAAA5OTkAAABERERmZmYzMzOZmZkzMzO3t7c3AAAACHRSTlMAMwA3MzMzMzMzMzMzAAAAJUlEQVQ4y2NgwA2YQACO4gZ2EAYCYGBgYHgIE4RDwUPYwA5iAAAuHz/d1C4nOAAAAABJRU5ErkJggg==');
+        }
+
+        /* --- LOGIN SCREEN --- */
+        #login-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: #000; z-index: 100000;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            overflow: hidden;
+        }
+        .login-box {
+            position: relative; z-index: 10; width: 400px; padding: 50px;
+            background: rgba(10, 10, 20, 0.7); border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px); text-align: center;
+            box-shadow: 0 0 50px rgba(157, 78, 221, 0.2), inset 0 0 20px rgba(0,0,0,0.8);
+            clip-path: polygon(0 0, 100% 0, 100% 85%, 95% 100%, 0 100%, 0% 15%);
+        }
+        .login-box::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            border-top: 2px solid var(--accent-cyan); border-bottom: 2px solid var(--accent-pink);
+            opacity: 0.8; pointer-events: none;
+        }
+        .avatar-circle {
+            width: 100px; height: 100px; background: rgba(0,0,0,0.5); border-radius: 50%;
+            margin: 0 auto 20px auto; border: 2px solid var(--accent-cyan);
+            display: flex; align-items: center; justify-content: center; color: var(--accent-cyan); font-size: 3rem;
+            box-shadow: 0 0 20px var(--accent-cyan);
+        }
+        .login-title { 
+            font-family: 'Press Start 2P'; color: #fff; margin-bottom: 5px; font-size: 1.2rem; 
+            text-shadow: 3px 3px 0 var(--accent-pink); animation: glitchText 3s infinite;
+        }
+        @keyframes glitchText {
+            0% { transform: translate(0); } 2% { transform: translate(-2px, 2px); }
+            4% { transform: translate(2px, -2px); } 6% { transform: translate(0); }
+            100% { transform: translate(0); }
+        }
+        .login-sub { font-size: 0.9rem; color: #aaa; margin-bottom: 30px; letter-spacing: 2px; }
+        .login-btn {
+            width: 100%; background: transparent; color: var(--accent-cyan); 
+            border: 2px solid var(--accent-cyan); padding: 15px; font-family: 'Press Start 2P'; 
+            font-size: 0.9rem; cursor: pointer; transition: 0.3s; text-transform: uppercase;
+            box-shadow: 0 0 10px var(--accent-cyan);
+        }
+        .login-btn:hover { background: var(--accent-cyan); color: #000; box-shadow: 0 0 30px var(--accent-cyan); }
+
+		/* --- BIOS LOADER --- */
+        #bios-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--bg-deep); /* Matches current theme background */
+            z-index: 99999; display: none; flex-direction: column; 
+            justify-content: center; align-items: center;
+        }
+        .bios-text-container { 
+            width: 80%; text-align: left; margin-bottom: 20px; 
+            font-family: 'VT323'; font-size: 1.2rem; 
+            color: var(--main-text); /* Forces the solid black color */
+        }
+        .bios-line { margin-bottom: 5px; opacity: 0; animation: typeLine 0.1s forwards; }
+        /* --- NEW CYBER LOADER --- */
+		.cyber-loader { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 300px; }
+		.loader-bar { width: 100%; height: 4px; background: #333; position: relative; overflow: hidden; border: 1px solid var(--border-main); }
+		.loader-progress { 
+			width: 100%; height: 100%; background: var(--accent-cyan); 
+			transform: translateX(-100%); animation: loadProgress 2s ease-in-out forwards; 
+			box-shadow: 0 0 10px var(--accent-cyan);
+		}
+		.glitch-text { font-family: 'Press Start 2P'; font-size: 0.8rem; animation: glitchText 0.3s infinite; color: var(--accent-pink); }
+		@keyframes loadProgress { 0% { transform: translateX(-100%); } 100% { transform: translateX(0%); } }
+
+        /* --- BACKGROUND --- */
+        #bg-canvas { position: absolute; top: 0; left: 0; z-index: 0; }
+
+        /* --- DESKTOP --- */
+        #desktop {
+            position: absolute; top: 0; left: 0; width: 100%; height: calc(100% - 45px);
+            z-index: 10; padding: 20px; display: flex; flex-direction: column; flex-wrap: wrap; 
+            align-content: flex-start; gap: 10px;
+        }
+        .icon {
+            width: 80px; margin-bottom: 15px; display: flex; flex-direction: column; 
+            align-items: center; text-align: center; cursor: pointer; transition: transform 0.1s; position: relative;
+        }
+        .icon:hover .icon-graphic { animation: glitch-skew 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94) both infinite; color: #fff; border-color: #fff; }
+        .icon:active { transform: scale(0.95); }
+        .icon-graphic {
+            width: 48px; height: 48px; background: rgba(21, 5, 36, 0.9);
+            border: 2px solid var(--accent-cyan); display: flex; align-items: center; justify-content: center;
+            font-size: 22px; color: var(--accent-pink); box-shadow: 3px 3px 0px var(--border-main); margin-bottom: 5px;
+        }
+        .icon-text { background: var(--bg-deep); color: var(--text-glow); padding: 1px 3px; font-size: 1rem; box-shadow: 2px 2px 0 var(--accent-pink); border: 1px solid var(--border-main); }
+
+        /* --- SIDEBAR WIDGETS --- */
+        #right-sidebar {
+            position: absolute; top: 20px; right: 20px; width: 520px; max-width: 90vw;
+            display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; z-index: 15;
+            pointer-events: none;
+        }
+        .widget-box {
+            background: rgba(21, 5, 36, 0.8); border: 1px solid var(--border-main);
+            padding: 10px; box-shadow: 5px 5px 0 rgba(0,0,0,0.5); backdrop-filter: blur(2px);
+            pointer-events: auto; flex: 1 1 240px; min-height: 120px; display: flex; flex-direction: column;
+        }
+        .widget-header {
+            background: var(--accent-pink); color: #fff; padding: 2px 5px;
+            font-family: 'Press Start 2P'; font-size: 0.7rem; margin-bottom: 10px; text-transform: uppercase;
+        }
+        
+        /* Widget 1: Music */
+        .music-container { 
+            position: relative; width: 100%; height: 80px; display: flex; justify-content: center; align-items: center; 
+            overflow: hidden; border: 1px solid #333; background: #000; margin-bottom: 5px; 
+        }
+        .disk-wrapper {
+            width: 70px; height: 70px; border-radius: 50%; background: #111; border: 2px solid #333; 
+            display: flex; align-items: center; justify-content: center; box-shadow: 0 0 10px rgba(0,0,0,0.8);
+            animation: spin 1.5s linear infinite; animation-play-state: paused;
+            background-image: repeating-radial-gradient(#111 0, #111 2px, #222 3px, #111 4px);
+        }
+        .disk-wrapper.playing { animation-play-state: running; }
+        .disk-label { width: 30px; height: 30px; border-radius: 50%; background: var(--accent-pink); border: 2px solid #fff; }
+        .track-info { font-size: 0.8rem; color: #fff; text-align: center; margin-bottom: 2px;}
+        .player-controls { display: flex; justify-content: center; gap: 10px; font-size: 1rem; margin-bottom: 2px; }
+        .player-controls i { cursor: pointer; color: var(--accent-cyan); }
+        .widget-vol { display: flex; align-items: center; gap: 5px; margin-top: auto; border-top: 1px solid #444; padding-top: 2px; color: #fff; font-size: 0.8rem; }
+        .widget-vol input { width: 100%; height: 4px; }
+
+        /* Widget 2: System Monitor */
+        .avail-status { display: flex; flex-direction: column; align-items: center; justify-content: center; flex-grow: 1; padding: 10px; border: 1px solid var(--border-main); background: rgba(0,0,0,0.3); }
+        .status-light { width: 20px; height: 20px; background: #0f0; border-radius: 50%; box-shadow: 0 0 15px #0f0; animation: blink 1s infinite; margin-bottom: 10px; }
+        .status-text { color: #0f0; font-family: 'Press Start 2P'; font-size: 0.7rem; text-align: center; line-height: 1.4; }
+
+        /* Widget 3: Calendar */
+        .calendar-wrapper { color: #fff; text-align: center; padding: 10px 0; flex-grow: 1; display:flex; flex-direction:column; justify-content:center;}
+        .time-big { font-family: 'Press Start 2P'; font-size: 1.8rem; color: var(--accent-cyan); margin-bottom: 5px; text-shadow: 2px 2px 0 #000; }
+        .time-label { font-size: 0.8rem; color: #aaa; margin-bottom: 5px; }
+        .date-display { font-size: 1.1rem; color: var(--accent-pink); }
+
+        /* Widget 4: Data Stream */
+        .vis-container {
+            display: flex; align-items: flex-end; justify-content: space-between; height: 60px;
+            border: 1px solid var(--border-main); background: rgba(0,0,0,0.5); padding: 5px; flex-grow: 1;
+        }
+        .vis-bar { width: 10%; background: var(--accent-cyan); animation: bounceBar 1s infinite ease-in-out; border-top: 2px solid #fff; }
+        .vis-bar:nth-child(odd) { background: var(--accent-pink); animation-duration: 0.8s; }
+        .vis-bar:nth-child(2) { animation-delay: 0.1s; } .vis-bar:nth-child(3) { animation-delay: 0.2s; }
+        .vis-bar:nth-child(4) { animation-delay: 0.3s; } .vis-bar:nth-child(5) { animation-delay: 0.4s; }
+        .vis-bar:nth-child(6) { animation-delay: 0.5s; } .vis-bar:nth-child(7) { animation-delay: 0.1s; }
+        .vis-bar:nth-child(8) { animation-delay: 0.3s; }
+        @keyframes bounceBar { 0%, 100% { height: 10%; } 50% { height: 90%; } }
+
+        /* Widget 5: Terminal Log */
+        #sys-terminal {
+            flex-grow: 1; background: #000; padding: 5px; font-family: 'VT323'; font-size: 0.9rem; 
+            color: var(--accent-cyan); overflow: hidden; border: 1px solid #333; display: flex; flex-direction: column; 
+            justify-content: flex-end; text-shadow: 0 0 2px var(--accent-cyan); opacity: 0.8;
+        }
+
+        /* --- WINDOWS --- */
+        .window {
+            position: absolute; background: var(--bg-panel); border: 2px solid var(--border-main); 
+            box-shadow: 10px 10px 0px rgba(0,0,0,0.6); display: none; flex-direction: column; 
+            min-width: 300px; min-height: 200px; resize: both; overflow: hidden; max-height: 80vh;
+        }
+        .window.opening { display: flex; animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+        .window.closing { animation: popOut 0.2s ease-in forwards; }
+        .window.active { z-index: 100; border-color: var(--accent-cyan); }
+        .title-bar {
+            background: linear-gradient(90deg, var(--bg-deep), var(--border-main)); padding: 5px; 
+            display: flex; justify-content: space-between; align-items: center; cursor: grab; 
+            border-bottom: 2px solid var(--border-main); flex-shrink: 0;
+        }
+        .title-text { font-family: 'Press Start 2P'; font-size: 10px; color: #fff; margin-left: 5px; pointer-events: none; }
+        .window-controls { display: flex; gap: 4px; }
+        .win-btn { width: 16px; height: 16px; border: 1px solid #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 10px; font-weight: bold; box-shadow: 1px 1px 0 #000; }
+        .btn-min { background: var(--accent-cyan); color: #000; }
+        .btn-close { background: var(--accent-pink); color: #fff; }
+        .window-body { padding: 15px; overflow-y: auto; flex-grow: 1; background: var(--bg-panel); scrollbar-width: thin; position: relative; }
+        .window-ghost {
+            position: absolute; background: rgba(76, 201, 240, 0.2); border: 2px solid rgba(76, 201, 240, 0.5);
+            z-index: 90; pointer-events: none; transition: opacity 0.3s; opacity: 0.6;
+        }
+
+        /* --- CONTENT STYLES --- */
+        h2 { font-family: 'Press Start 2P'; font-size: 14px; color: var(--accent-cyan); border-bottom: 2px dashed var(--accent-pink); padding-bottom: 10px; margin-top: 0; }
+        p { font-size: 1.2rem; line-height: 1.3; margin-bottom: 10px; }
+        
+        /* Gallery */
+        .gallery-folders { display: flex; flex-direction: column; gap: 5px; }
+        .g-folder { display: flex; align-items: center; cursor: pointer; padding: 8px 10px; border: 1px solid transparent; width: 100%; }
+        .g-folder:hover { background: rgba(255,255,255,0.05); border: 1px dotted var(--accent-cyan); }
+        .g-icon { font-size: 1.5rem; color: var(--border-light); margin-right: 15px; width: 30px; text-align: center; }
+        .g-name { font-family: 'VT323'; font-size: 1.3rem; color: var(--text-glow); flex-grow: 1; }
+        .g-date { font-size: 0.9rem; color: #777; margin-right: 10px; }
+        .gallery-content-view { display: none; flex-direction: column; height: 100%; }
+        .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 10px; margin-top: 10px; }
+        .gallery-rect { 
+            height: 80px; background: rgba(0,0,0,0.5); border: 1px solid var(--accent-cyan);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            cursor: pointer; text-align: center; color: #fff; padding: 5px;
+        }
+        .gallery-rect:hover { background: var(--accent-cyan); color: #000; }
+        .gallery-rect i { font-size: 1.5rem; margin-bottom: 5px; }
+        .rect-name { font-size: 0.8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; width: 100%; }
+        .back-btn { align-self: flex-start; background: var(--border-main); color: #fff; border: none; padding: 5px 10px; font-family: 'Press Start 2P'; font-size: 0.7rem; cursor: pointer; margin-bottom: 10px; }
+
+        /* Profile */
+        .profile-grid { display: grid; grid-template-columns: 120px 1fr; gap: 20px; }
+        .profile-pic { width: 120px; height: 120px; border: 2px solid #fff; background: var(--accent-cyan); display: flex; align-items: center; justify-content: center; color: #000; font-weight: bold; box-shadow: 5px 5px 0 var(--border-main); }
+        .stat-block { margin-bottom: 5px; }
+        .stat-name { font-size: 0.9rem; display: flex; justify-content: space-between; }
+        .progress-bar { height: 10px; background: #333; border: 1px solid #555; margin-top: 2px; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent-pink), var(--accent-cyan)); }
+        .hardware-box { border: 1px solid var(--border-main); padding: 10px; margin-top: 15px; background: rgba(0,0,0,0.5); }
+        .hw-item { display: flex; justify-content: space-between; border-bottom: 1px dashed #444; padding: 3px 0; font-size: 0.9rem; color: #fff; }
+        .about-section { margin-top: 15px; border-top: 1px dotted #555; padding-top: 10px; }
+        .skill-tag { display: inline-block; background: #222; border: 1px solid var(--accent-cyan); color: #fff; padding: 2px 6px; font-size: 0.8rem; margin: 2px; }
+
+        /* Pricing & Pay */
+        .pricing-grid { display: grid; grid-template-columns: 1fr auto; gap: 5px; margin-bottom: 20px; }
+        .p-row { display: contents; }
+        .p-item { padding: 5px; border-bottom: 1px solid #444; }
+        .p-price { padding: 5px; color: var(--accent-pink); font-family: 'Press Start 2P'; font-size: 0.8rem; border-bottom: 1px solid #444; text-align: right;}
+        .pay-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+        .pay-item { border: 1px solid var(--border-main); padding: 10px; display: flex; align-items: center; gap: 10px; background: rgba(0,0,0,0.5); cursor: pointer; transition: 0.2s; }
+        .pay-item:hover { background: var(--accent-cyan); color: #000; border-color: #fff; }
+        .pay-icon { width: 30px; text-align: center; font-size: 1.2rem; }
+        .contact-row { background: #000; padding: 15px; border: 1px solid #444; margin-bottom: 10px; display: flex; align-items: center; gap: 15px; font-size: 1.3rem; box-shadow: 3px 3px 0 #222; }
+		
+		/* --- TOAST NOTIFICATION --- */
+		#toast-notif {
+			position: fixed; bottom: 60px; right: -400px; /* Start off-screen */
+			background: rgba(21, 5, 36, 0.95); border: 1px solid var(--accent-cyan);
+			color: #fff; padding: 15px; width: 300px; z-index: 100000;
+			font-family: 'VT323'; font-size: 1.2rem;
+			box-shadow: -5px 5px 0 rgba(0,0,0,0.5); border-left: 4px solid var(--accent-pink);
+			transition: right 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+			display: flex; gap: 10px; align-items: center;
+		}
+		#toast-notif.show { right: 20px; }
+		#toast-notif i { font-size: 1.5rem; color: var(--accent-cyan); }
+		
+		/* --- MOBILE RESPONSIVENESS --- */
+		@media (max-width: 768px) {
+			/* Resize Windows for Mobile */
+			.window { 
+				width: 90vw !important; 
+				height: 70vh !important;
+				left: 5vw !important; 
+				top: 10vh !important; 
+			}
+    
+			/* Hide the sidebar widgets on mobile to declutter */
+			#right-sidebar { display: none; }
+			
+			/* Adjust Desktop Icons */
+			#desktop { flex-direction: row; justify-content: space-around; align-content: flex-start; }
+			.icon { width: 25%; margin-bottom: 10px; }
+			
+			/* Adjust Login Box */
+			.login-box { width: 90%; }
+			
+			/* Start Menu adjust */
+			#start-menu { width: 250px; bottom: 50px; left: 50%; transform: translateX(-50%); }
+			
+			/* Taskbar tweaks */
+			.task-item { max-width: 60px; }
+		}
+
+        /* --- TASKBAR --- */
+        #taskbar { position: fixed; bottom: 0; left: 0; width: 100%; height: 45px; background: var(--bg-panel); border-top: 2px solid var(--border-main); display: flex; align-items: center; justify-content: space-between; padding: 0 8px; z-index: 9999; }
+        .start-btn {
+            background: linear-gradient(180deg, var(--border-light), var(--border-main)); 
+            color: #000; font-family: 'Press Start 2P'; font-size: 12px; padding: 6px 12px; border: 2px solid #fff; 
+            box-shadow: 3px 3px 0 #000; cursor: pointer; display: flex; align-items: center; gap: 5px;
+        }
+        .start-btn.active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #000; }
+        #start-menu { position: absolute; bottom: 48px; left: 5px; width: 200px; background: var(--bg-panel); border: 2px solid var(--border-main); box-shadow: 5px 5px 0 #000; display: none; flex-direction: column; z-index: 10000; }
+        .start-header { background: linear-gradient(90deg, var(--accent-pink), var(--border-main)); color: #fff; padding: 5px; font-family: 'Press Start 2P'; font-size: 10px; }
+        .start-item { padding: 10px; cursor: pointer; border-bottom: 1px solid #333; display: flex; align-items: center; gap: 10px; }
+        .start-item:hover { background: var(--accent-cyan); color: #000; }
+        .start-item i { width: 20px; text-align: center; color: var(--accent-cyan); }
+        .start-item:hover i { color: #000; }
+        .task-list { display: flex; gap: 5px; margin-left: 10px; flex-grow: 1; overflow: hidden; }
+        .task-item { background: var(--bg-deep); border: 1px solid #555; color: #bbb; padding: 5px 8px; font-size: 1rem; cursor: pointer; min-width: 80px; max-width: 150px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-shadow: inset 1px 1px 0 rgba(255,255,255,0.1); }
+        .task-item.active-task { background: #3c096c; color: #fff; border: 1px solid var(--accent-cyan); box-shadow: inset 2px 2px 4px #000; }
+        .tray { display: flex; align-items: center; gap: 10px; background: var(--tray-bg); padding: 4px 10px; border: 2px solid #444; border-radius: 2px; }
+
+        /* Calculator */
+        .calc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+        .calc-btn { padding: 10px; background: #333; border: 1px solid #fff; color: #fff; font-family: 'VT323'; font-size: 1.2rem; cursor: pointer; text-align: center; box-shadow: 2px 2px 0 #000; }
+        .calc-btn:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 #000; }
+        .calc-display { grid-column: span 4; background: #8da176; color: #000; padding: 10px; text-align: right; font-family: 'Press Start 2P'; margin-bottom: 5px; border: 2px solid #555; height: 40px; overflow: hidden;}
+        .op-btn { background: var(--accent-pink); } .eq-btn { background: var(--accent-cyan); color: #000; }
+
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        @keyframes popIn { 0% { transform: scale(0.5); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+        @keyframes popOut { 0% { transform: scale(1); opacity: 1; } 100% { transform: scale(0.8); opacity: 0; } }
+        @keyframes glitch-skew { 0% { transform: skew(0deg); } 20% { transform: skew(-10deg); } 40% { transform: skew(10deg); } 60% { transform: skew(-5deg); } 80% { transform: skew(5deg); } 100% { transform: skew(0deg); } }
+    </style>
+</head>
+<body>
+
+    <div id="lightbox" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; backround: rgba(0,0,0,0.9); z-index: 100001; justify-content: center; align-items: center; cursor: zoom-out;" onclick="this.style.display='none'">
+        <div id="lightbox-content" style="max-width: 90%; max-height: 90%; border: 4px solid var(--border-light); box-shadow: 0 0 30px var(--accent-cyan); background: var(--bg-panel); display: flex; align-items: center; justify-content: center; color: #fff; font-family: 'Press Start 2P'; font-size: 2rem;"></div>
+        <div style="position: absolute; top: 20px; right: 20px; color: #fff; font-family: 'Press Start 2P'; font-size: 1rem;">[ ESC / CLICK TO CLOSE ]</div>
+    </div>
+	<div id="toast-notif">
+		<i class="fa-solid fa-message"></i>
+		<div>
+			<div style="font-family:'Press Start 2P'; font-size:0.7rem; color:var(--accent-pink); margin-bottom:5px;">NEW_MESSAGE</div>
+			Hey! I am Kostrate, Welcome to my portfolio! I Hope you enjoy your stay :D
+		</div>
+	</div>
+    <div class="scanlines"></div>
+    <div class="vignette"></div>
+    <div class="noise"></div>
+    <div id="selection-box"></div>
+
+    <audio id="bg-music" src="bg_track.mp3" loop></audio>
+    
+    <div id="login-screen">
+        <div class="login-box">
+            <div class="avatar-circle"><i class="fa-solid fa-user-astronaut"></i></div>
+            <div class="login-title">Kostrate</div>
+            <div class="login-sub">SECURE TERMINAL ACCESS</div>
+            <button class="login-btn" onclick="attemptLogin()">[ LOGIN ]</button>
+        </div>
+    </div>
+
+	<div id="bios-screen">
+		<div class="bios-text-container"></div>
+		<div class="cyber-loader">
+			<div class="glitch-text">SYSTEM_BOOT_SEQUENCE</div>
+			<div class="loader-bar"><div class="loader-progress"></div></div>
+		</div>
+	</div>
+
+    <canvas id="bg-canvas"></canvas>
+
+    <div id="right-sidebar">
+        <div class="widget-box">
+            <div class="widget-header"><i class="fa-solid fa-compact-disc"></i> Chill_Station</div>
+            <div class="music-container">
+                <div class="disk-wrapper" id="music-disk"><div class="disk-label"></div></div>
+            </div>
+            <div class="track-info">TRACK: Lofi_Beats_V1.mp3</div>
+            <div class="player-controls">
+                <i class="fa-solid fa-play" id="play-pause-btn" onclick="togglePlay()" title="Play/Pause"></i>
+            </div>
+            <div class="widget-vol"><i class="fa-solid fa-volume-high"></i><input type="range" min="0" max="1" step="0.1" value="0.3" oninput="updateVolume(this.value)"></div>
+        </div>
+
+        <div class="widget-box">
+            <div class="widget-header"><i class="fa-solid fa-eye"></i> WORK_STATUS</div>
+            <div class="avail-status">
+                <div class="status-light"></div>
+                <div class="status-text">AVAILABLE<br>FOR WORK</div>
+            </div>
+        </div>
+
+        <div class="widget-box">
+            <div class="widget-header"><i class="fa-solid fa-calendar-days"></i> ARTIST_TIME</div>
+            <div class="calendar-wrapper">
+                <div class="time-big" id="widget-time">00:00:00</div>
+                <div class="time-label">(UTC +7)</div>
+                <div class="date-display" id="widget-date">JAN 01 2024</div>
+            </div>
+        </div>
+
+        <div class="widget-box">
+            <div class="widget-header"><i class="fa-solid fa-chart-simple"></i> DATA_STREAM</div>
+            <div class="vis-container">
+                <div class="vis-bar"></div><div class="vis-bar"></div><div class="vis-bar"></div><div class="vis-bar"></div>
+                <div class="vis-bar"></div><div class="vis-bar"></div><div class="vis-bar"></div><div class="vis-bar"></div>
+            </div>
+            <div style="font-size:0.7rem; color:#aaa; margin-top:5px; text-align:center;" id="net-stat">NET_TRAFFIC: ACTIVE</div>
+        </div>
+
+        <div class="widget-box" style="height: 180px; display: flex; flex-direction: column;">
+            <div class="widget-header"><i class="fa-solid fa-microchip"></i> KERNEL_LOG</div>
+            <div id="sys-terminal"><div>> INIT_SYSTEM... OK</div></div>
+        </div>
+    </div>
+
+    <div id="desktop">
+        <div class="icon" onclick="cycleTheme()" onmouseenter="playHover()">
+            <div class="icon-graphic" data-icon=""><i class="fa-solid fa-palette"></i></div><div class="icon-text">Theme</div>
+        </div>
+        <div class="icon" onclick="openWindow('win-about')" onmouseenter="playHover()">
+            <div class="icon-graphic" data-icon=""><i class="fa-solid fa-user-astronaut"></i></div><div class="icon-text">Profile</div>
+        </div>
+        <div class="icon" onclick="openWindow('win-gallery')" onmouseenter="playHover()">
+            <div class="icon-graphic" data-icon=""><i class="fa-solid fa-folder-open"></i></div><div class="icon-text">Gallery</div>
+        </div>
+        <div class="icon" onclick="openWindow('win-pricing')" onmouseenter="playHover()">
+            <div class="icon-graphic" data-icon=""><i class="fa-solid fa-file-invoice-dollar"></i></div><div class="icon-text">Rates</div>
+        </div>
+        <div class="icon" onclick="openWindow('win-payments')" onmouseenter="playHover()">
+            <div class="icon-graphic" data-icon=""><i class="fa-solid fa-wallet"></i></div><div class="icon-text">Payment</div>
+        </div>
+        <div class="icon" onclick="openWindow('win-calc')" onmouseenter="playHover()">
+            <div class="icon-graphic" data-icon="ec"><i class="fa-solid fa-calculator"></i></div><div class="icon-text">Calc</div>
+        </div>
+        <div class="icon" onclick="openWindow('win-notepad')" onmouseenter="playHover()">
+            <div class="icon-graphic" data-icon=""><i class="fa-solid fa-note-sticky"></i></div><div class="icon-text">Notes</div>
+        </div>
+        <div class="icon" onclick="openWindow('win-contact')" onmouseenter="playHover()">
+            <div class="icon-graphic" data-icon=""><i class="fa-brands fa-discord"></i></div><div class="icon-text">Contact</div>
+        </div>
+    </div>
+
+    <div id="start-menu">
+        <div class="start-header">Nebula_OS 98</div>
+        <div class="start-item" onclick="openWindow('win-about'); toggleStart()"><i class="fa-solid fa-user"></i> About Me</div>
+        <div class="start-item" onclick="openWindow('win-gallery'); toggleStart()"><i class="fa-solid fa-folder-open"></i> Gallery</div>
+        <div class="start-item" onclick="openWindow('win-pricing'); toggleStart()"><i class="fa-solid fa-tag"></i> Rates</div>
+        <div class="start-item" onclick="openWindow('win-payments'); toggleStart()"><i class="fa-solid fa-wallet"></i> Payment</div>
+        <hr style="width: 100%; border: 0; border-top: 1px solid #444; margin: 0;">
+        <div class="start-item" onclick="openWindow('win-calc'); toggleStart()"><i class="fa-solid fa-calculator"></i> Calc</div>
+        <div class="start-item" onclick="openWindow('win-notepad'); toggleStart()"><i class="fa-solid fa-file-lines"></i> Notepad</div>
+        <hr style="width: 100%; border: 0; border-top: 1px solid #444; margin: 0;">
+        <div class="start-item" onclick="location.reload()"><i class="fa-solid fa-power-off" style="color: red;"></i> Shutdown</div>
+    </div>
+
+	<div id="win-about" class="window" style="top: 10%; left: 10%; width: 600px;">
+        <div class="title-bar"><div class="title-text">USER_PROFILE.EXE</div><div class="window-controls"><div class="win-btn btn-min" onclick="minWin('win-about')">_</div><div class="win-btn btn-close" onclick="closeWin('win-about')">X</div></div></div>
+        <div class="window-body">
+            <div class="profile-grid">
+                <div>
+                    <div class="profile-pic" style="overflow: hidden; display: flex; align-items: center; justify-content: center; background: #000;">
+                        <img src="images/profile.png" style="width: 100%; height: 100%; object-fit: cover;">
+                    </div>
+                    <div style="text-align:center; margin-top:5px; color:var(--accent-pink); font-size:0.8rem;">LVL. 24</div>
+                    <div style="text-align:center; color:var(--text-glow); font-size:0.7rem;">3D Artist</div> </div>
+                <div>
+                    <h2>// STATS</h2>
+                    <div class="stat-block"><div class="stat-name"><span>Blender</span><span>95%</span></div><div class="progress-bar"><div class="progress-fill" style="width:95%"></div></div></div>
+                    <div class="stat-block"><div class="stat-name"><span>Substance Painter</span><span>88%</span></div><div class="progress-bar"><div class="progress-fill" style="width:88%"></div></div></div>
+                    <div class="stat-block"><div class="stat-name"><span>Roblox-Studio</span><span>65%</span></div><div class="progress-bar"><div class="progress-fill" style="width:65%"></div></div></div>
+                </div>
+            </div>
+            <div class="hardware-box">
+                <div style="color:var(--accent-cyan); margin-bottom:5px;">[Experience In Categories]</div>
+                <div class="hw-item" style="color:var(--text-glow);"><span>Props:</span> <span>4 Years+</span></div> <div class="hw-item" style="color:var(--text-glow);"><span>Environment Assets:</span> <span>4 Years+</span></div> <div class="hw-item" style="color:var(--text-glow);"><span>UGC:</span> <span>3 Years+</span></div> <div class="hw-item" style="color:var(--text-glow);"><span>Hard_surface:</span> <span>3 Years+</span></div> </div>
+            <div class="about-section">
+                <h2>// BIO</h2>
+                <div style="font-size:0.95rem; line-height:1.4; color: var(--text-glow);"> <strong>Hey there! I'm Axiax</strong>, a passionate 3D artist with a focus on creating immersive digital experiences that push creative boundaries.<br><br>
+                    • <strong>4 years</strong> of professional experience in Blender<br>
+                    • <strong>4 years</strong> mastering Adobe Substance Painter<br>
+                    • <strong>3 years</strong> of creating UGC assets<br><br>
+                    From game-ready assets to complex weapons and realistic props, I transform concepts into stunning 3D models.
+                </div>
+            </div>
+            <div class="about-section">
+                <h2>// SOFTWARE STACK</h2>
+                <div style="margin-bottom: 10px;">
+                    <span class="skill-tag">Blender</span><span class="skill-tag">Substance-Painter</span><span class="skill-tag">Roblox-Studio</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="win-gallery" class="window" style="top: 15%; left: 45%; width: 500px; height: 400px;">
+        <div class="title-bar"><div class="title-text">GALLERY_EXPLORER</div><div class="window-controls"><div class="win-btn btn-min" onclick="minWin('win-gallery')">_</div><div class="win-btn btn-close" onclick="closeWin('win-gallery')">X</div></div></div>
+        <div class="window-body">
+            <div id="gallery-root" class="gallery-folders">
+                <div class="g-folder" onclick="openGalleryFolder('UGC')"><i class="fa-solid fa-folder g-icon"></i><div class="g-name">/UGC_Assets</div></div>
+				<div class="g-folder" onclick="openGalleryFolder('VEHICLES')"><i class="fa-solid fa-folder g-icon"></i><div class="g-name">/Vehicles</div></div>
+				<div class="g-folder" onclick="openGalleryFolder('WEAPON')"><i class="fa-solid fa-folder g-icon"></i><div class="g-name">/Weapons</div></div>
+				<div class="g-folder" onclick="openGalleryFolder('CULINARY')"><i class="fa-solid fa-folder g-icon"></i><div class="g-name">/Culinary</div></div>
+                <div class="g-folder" onclick="openGalleryFolder('ENVIRON')"><i class="fa-solid fa-folder g-icon"></i><div class="g-name">/Enviroment & Props</div></div>
+            </div>
+            <div id="gallery-content" class="gallery-content-view">
+                <button class="back-btn" onclick="closeGalleryFolder()">< BACK TO ROOT</button>
+                <div style="border-bottom: 1px dashed #555; padding-bottom: 5px; color: var(--accent-cyan); margin-bottom: 5px;" id="gallery-cat-title">CLICK ON THE IMAGES TO ENLARGE THEM | INDEX OF /</div>
+                <div class="gallery-grid" id="gallery-grid"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="win-pricing" class="window" style="top: 20%; left: 20%; width: 420px;">
+        <div class="title-bar"><div class="title-text">RATES.XLS</div><div class="window-controls"><div class="win-btn btn-min" onclick="minWin('win-pricing')">_</div><div class="win-btn btn-close" onclick="closeWin('win-pricing')">X</div></div></div>
+        <div class="window-body">
+            <h2>// SINGLE MODELS</h2>
+            <div class="pricing-grid">
+                <div class="p-row"><div class="p-item">Low Poly</div><div class="p-price">$5 - $15</div></div>
+                <div class="p-row"><div class="p-item">Mid Poly</div><div class="p-price">$15 - $30</div></div>
+                <div class="p-row"><div class="p-item">High Poly</div><div class="p-price">$30 - $60+</div></div>
+                <div class="p-row"><div class="p-item">Prices Per Model With Texture</div></div>
+				<div class="p-row"><div class="p-item">Can be Discussed.</div></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="win-payments" class="window" style="top: 25%; left: 25%; width: 350px;">
+        <div class="title-bar"><div class="title-text">WALLET.EXE</div><div class="window-controls"><div class="win-btn btn-min" onclick="minWin('win-payments')">_</div><div class="win-btn btn-close" onclick="closeWin('win-payments')">X</div></div></div>
+        <div class="window-body">
+            <h2>// PAYMENTS</h2>
+            <div class="pay-grid">
+                <div class="pay-item"><div class="pay-icon"><i class="fa-brands fa-paypal"></i></div><div class="pay-info"><div style="color: var(--accent-cyan);">PAYPAL</div></div></div>
+                <div class="pay-item"><div class="pay-icon"><i class="fa-solid fa-dollar-sign"></i></div><div class="pay-info"><div style="color: var(--accent-cyan);">CASHAPP</div></div></div>
+                <div class="pay-item"><div class="pay-icon"><i class="fa-brands fa-bitcoin"></i></div><div class="pay-info"><div style="color: var(--accent-cyan);">CRYPTO</div></div></div>
+                <div class="pay-item"><div class="pay-icon"><i class="fa-solid fa-shapes"></i></div><div class="pay-info"><div style="color: var(--accent-cyan);">ROBUX</div></div></div>
+            </div>
+        </div>
+    </div>
+
+	<div id="win-calc" class="window" style="top: 30%; left: 40%; width: 300px; height: 420px;">
+		<div class="title-bar">
+			<div class="title-text">NEON_CALC.EXE</div>
+			<div class="window-controls">
+				<div class="win-btn btn-min" onclick="minWin('win-calc')">_</div>
+				<div class="win-btn btn-close" onclick="closeWin('win-calc')">X</div>
+			</div>
+		</div>
+		<div class="window-body calc-body" style="display:flex; flex-direction:column; gap:10px; height:100%; padding:15px;">
+			<div id="calc-display" class="calc-display" style="background:rgba(0,0,0,0.5); border:1px solid var(--accent-cyan); color:var(--accent-cyan); font-family:'Press Start 2P'; font-size:1.2rem; padding:15px; text-align:right; margin-bottom:10px;">0</div>
+			
+			<div class="calc-grid" id="calc-pad" style="display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; flex-grow:1;"></div>
+		</div>
+	</div>
+
+    <div id="win-notepad" class="window" style="top: 25%; left: 35%; width: 350px; height: 300px;">
+        <div class="title-bar"><div class="title-text">NOTEPAD</div><div class="window-controls"><div class="win-btn btn-min" onclick="minWin('win-notepad')">_</div><div class="win-btn btn-close" onclick="closeWin('win-notepad')">X</div></div></div>
+        <div class="window-body" style="background: #fff; padding: 0;"><textarea style="width: 100%; height: 100%; border: none; resize: none; padding: 10px; font-family: 'Courier New'; outline: none;"></textarea></div>
+    </div>
+	
+    <div id="win-contact" class="window" style="top: 35%; left: 45%; width: 350px;">
+        <div class="title-bar"><div class="title-text">SOCIALS</div><div class="window-controls"><div class="win-btn btn-min" onclick="minWin('win-contact')">_</div><div class="win-btn btn-close" onclick="closeWin('win-contact')">X</div></div></div>
+        <div class="window-body">
+            <h2>// CONTACT</h2>
+            <div class="contact-row"><i class="fa-brands fa-discord" style="color: #5865F2;"></i><div><div style="font-size: 0.8rem; color: #aaa;">DISCORD</div><div>@Kostrate / @415712238796537857</div></div></div>
+        </div>
+    </div>
+
+    <div id="taskbar">
+        <div class="start-btn" onclick="toggleStart(); playSfx('click')"><i class="fa-brands fa-windows"></i> START</div>
+        <div class="task-list" id="task-list"></div>
+        <div class="tray">
+            <div id="clock">LOCAL TIME</div>
+        </div>
+    </div>
+
+<script>
+    // --- 1. CORE SYSTEM VARIABLES ---
+    let activeWins = [];
+    let zIndex = 100;
+    const themes = ['cyber', 'matrix', 'retro', 'polar', 'paper'];
+    let currentTheme = 0;
+    let starColor = "255, 255, 255";
+
+    // --- 2. GALLERY DATA ---
+    const galleryImages = {
+	'UGC': [
+        'images/ugc.png', 'images/ugc (2).png', 'images/ugc (3).png', 'images/ugc (4).png', 'images/ugc (5).png', 'images/ugc (6).png', 'images/ugc (7).png', 'images/ugc (8).png', 'images/ugc (9).png', 'images/ugc (10).png', 'images/ugc (11).png', 'images/ugc (12).png', 'images/ugc (13).png', 'images/ugc (14).png', 'images/ugc (15).png', 'images/ugc (16).png', 'images/ugc (17).png', 'images/ugc (18).png', 'images/ugc (19).png'
+    ],
+    'VEHICLES': [
+        'images/ve.png', 'images/ve (2).png', 'images/ve (3).png', 'images/ve (4).png', 'images/ve (5).png', 'images/ve (6).png', 'images/ve (7).png', 'images/ve (8).png', 'images/ve (9).png', 'images/ve (10).png', 'images/ve (11).png', 'images/ve (12).png', 'images/ve (13).png', 'images/ve (14).png', 'images/ve (15).png', 'images/ve (16).png', 'images/ve (17).png', 'images/ve (18).png', 'images/ve (19).png', 'images/ve (20).png', 'images/ve (21).png', 'images/ve (22).png', 'images/ve (23).png', 'images/ve (24).png', 'images/ve (25).png', 'images/ve (26).png', 'images/ve (27).png', 'images/ve (28).png', 'images/ve (29).png', 'images/ve (30).png', 'images/ve (31).png', 'images/ve (32).png', 'images/ve (33).png', 'images/ve (34).png', 'images/ve (35).png', 'images/ve (36).png', 'images/ve (37).png', 'images/ve (38).png'
+    ],
+    'CULINARY': [
+        'images/cu.png', 'images/cu (2).png', 'images/cu (3).png', 'images/cu (4).png', 'images/cu (5).png', 'images/cu (6).png', 'images/cu (7).png', 'images/cu (8).png', 'images/cu (9).png', 'images/cu (10).png', 'images/cu (11).png', 'images/cu (12).png', 'images/cu (13).png', 'images/cu (14).png', 'images/cu (15).png', 'images/cu (16).png', 'images/cu (17).png', 'images/cu (18).png', 'images/cu (19).png'
+    ],
+    'ENVIRON': [
+        'images/env.png', 'images/env (2).png', 'images/env (3).png', 'images/env (4).png', 'images/env (5).png', 'images/env (6).png', 'images/env (7).png', 'images/env (8).png', 'images/env (9).png', 'images/env (10).png', 'images/env (11).png', 'images/env (12).png', 'images/env (13).png', 'images/env (14).png', 'images/env (15).png', 'images/env (16).png', 'images/env (17).png', 'images/env (18).png', 'images/env (19).png', 'images/env (20).png', 'images/env (21).png', 'images/env (22).png', 'images/env (23).png', 'images/env (24).png', 'images/env (25).png', 'images/env (26).png', 'images/env (27).png', 'images/env (28).png', 'images/env (29).png', 'images/env (30).png', 'images/env (31).png', 'images/env (32).png', 'images/env (33).png', 'images/env (34).png', 'images/env (35).png', 'images/env (36).png', 'images/env (37).png', 'images/env (38).png', 'images/env (39).png', 'images/env (40).png', 'images/env (41).png', 'images/env (42).png', 'images/env (43).png', 'images/env (44).png', 'images/env (45).png', 'images/env (46).png', 'images/env (47).png', 'images/env (48).png', 'images/env (49).png', 'images/env (50).png', 'images/env (51).png', 'images/env (52).png'
+    ],
+    'WEAPON': [
+        'images/wp.png', 'images/wp (2).png', 'images/wp (3).png', 'images/wp (4).png', 'images/wp (5).png', 'images/wp (6).png', 'images/wp (7).png', 'images/wp (8).png', 'images/wp (9).png', 'images/wp (10).png', 'images/wp (11).png', 'images/wp (12).png', 'images/wp (13).png', 'images/wp (14).png', 'images/wp (15).png', 'images/wp (16).png', 'images/wp (17).png', 'images/wp (18).png', 'images/wp (19).png', 'images/wp (20).png', 'images/wp (21).png', 'images/wp (22).png', 'images/wp (23).png', 'images/wp (24).png', 'images/wp (25).png', 'images/wp (26).png', 'images/wp (27).png', 'images/wp (28).png', 'images/wp (29).png', 'images/wp (30).png', 'images/wp (31).png', 'images/wp (32).png', 'images/wp (33).png', 'images/wp (34).png', 'images/wp (35).png', 'images/wp (36).png', 'images/wp (37).png'
+    ]
+};
+
+    // --- 3. SFX & AUDIO ---
+    const sfx = {
+        click: new Audio("data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQQAAAD/AP8A/w=="),
+        hover: new Audio("data:audio/wav;base64,UklGRjIAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQYAAAAAAAAAAP8="),
+    };
+    const audio = document.getElementById('bg-music');
+    const musicDisk = document.getElementById('music-disk');
+    const playPauseBtn = document.getElementById('play-pause-btn');
+
+    function playSfx(type) { sfx[type].currentTime = 0; sfx[type].play().catch(()=>{}); }
+    function playHover() { playSfx('hover'); }
+    function initAudio() { if(audio) audio.volume = 0.3; }
+    
+    function togglePlay() {
+        if(!audio) return;
+        if(audio.paused) { 
+            audio.play().then(() => { 
+                playPauseBtn.className = "fa-solid fa-pause"; 
+                musicDisk.classList.add('playing'); 
+            }).catch(e => console.log("Audio blocked")); 
+        } else { 
+            audio.pause(); 
+            playPauseBtn.className = "fa-solid fa-play"; 
+            musicDisk.classList.remove('playing'); 
+        }
+    }
+
+    // --- 4. WINDOW MANAGEMENT ---
+    function bringFront(id) {
+        zIndex++;
+        const win = document.getElementById(id);
+        if(win) {
+            win.style.zIndex = zIndex;
+            document.querySelectorAll('.window').forEach(w => w.classList.remove('active'));
+            win.classList.add('active');
+        }
+        activeWins = activeWins.filter(w => w !== id);
+        activeWins.push(id);
+        updateTaskbar();
+    }
+
+    function openWindow(id) {
+        const win = document.getElementById(id);
+        if(!win) return;
+        playSfx('click');
+        win.style.display = 'flex';
+        win.classList.remove('closing');
+        win.classList.add('opening');
+        bringFront(id);
+        
+        if(id === 'win-about') {
+            const source = document.getElementById('bio-source');
+            if(source) document.getElementById('bio-text').innerHTML = source.innerHTML;
+        }
+    }
+
+    function closeWin(id) {
+        playSfx('click');
+        const win = document.getElementById(id);
+        if(!win) return;
+        win.classList.add('closing');
+        setTimeout(() => {
+            win.style.display = 'none';
+            win.classList.remove('closing');
+            activeWins = activeWins.filter(w => w !== id);
+            updateTaskbar();
+        }, 200);
+        if(id === 'win-gallery') closeGalleryFolder();
+    }
+
+    function minWin(id) { closeWin(id); }
+
+    function updateTaskbar() {
+        const list = document.getElementById('task-list');
+        if(!list) return;
+        list.innerHTML = '';
+        activeWins.forEach(id => {
+            const win = document.getElementById(id);
+            const titleText = win.querySelector('.title-text')?.innerText || "Window";
+            const div = document.createElement('div');
+            div.className = 'task-item' + (win.classList.contains('active') ? ' active-task' : '');
+            div.innerText = titleText;
+            div.onclick = () => { if(win.style.display==='none') openWindow(id); else bringFront(id); };
+            list.appendChild(div);
+        });
+    }
+
+    // --- 5. TERMINAL ENGINE (KERNEL LOG) ---
+    const terminal = document.getElementById('sys-terminal');
+    const logMessages = [
+        "Scanning Sector 7...", "Texture_Cache: UPDATED", "Ping: 24ms [SECURE]", 
+        "Optimizing Polygon Count...", "Rendering: Frame_2049", "GPU Temp: 65°C", 
+        "Memory Integrity: 100%", "Downloading Assets...", "Nexus_Link: CONNECTED", 
+        "Background Process: IDLE", "Encrypting Data Stream...", ">> CMD: EXECUTE_BATCH"
+    ];
+
+    function updateTerminal() {
+        if(!terminal) return;
+        const div = document.createElement('div');
+        const randomMsg = logMessages[Math.floor(Math.random() * logMessages.length)];
+        const now = new Date();
+        const ts = `${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}:${now.getSeconds().toString().padStart(2,'0')}`;
+        div.innerHTML = `<span style="color: #666;">[${ts}]</span> ${randomMsg}`;
+        terminal.appendChild(div);
+        if(terminal.children.length > 8) terminal.removeChild(terminal.children[0]);
+    }
+    setInterval(updateTerminal, 1500);
+
+    // --- 7. LOGIN & STARTUP ---
+    function attemptLogin() {
+        playSfx('click');
+        document.getElementById('login-screen').style.display = 'none';
+        const bios = document.getElementById('bios-screen');
+        bios.style.display = 'flex';
+        const container = bios.querySelector('.bios-text-container');
+        const lines = ["Nebula_OS [v10.0]", "ENGINE... OK", "LOAD_TERMINAL_LOG... OK", "SYSTEM_READY."];
+        let delay = 0;
+        lines.forEach(l => {
+            setTimeout(() => {
+                const d = document.createElement('div'); d.className = 'bios-line';
+                d.innerText = `> ${l}`; container.appendChild(d);
+            }, delay);
+            delay += 300;
+        });
+        setTimeout(() => {
+            bios.style.opacity = '0';
+            setTimeout(() => {
+                bios.style.display = 'none';
+                initAudio(); togglePlay();
+                openWindow('win-about');
+                setTimeout(() => openWindow('win-gallery'), 400);
+                const toast = document.getElementById('toast-notif');
+                if(toast) {
+                    setTimeout(() => {
+                        toast.classList.add('show');
+                        setTimeout(() => toast.classList.remove('show'), 8000);
+                    }, 1500);
+                }
+            }, 500);
+        }, delay + 1500);
+    }
+
+    // --- 8. GALLERY ---
+    function openGalleryFolder(cat) {
+        playSfx('click');
+        document.getElementById('gallery-root').style.display = 'none';
+        document.getElementById('gallery-content').style.display = 'flex';
+        document.getElementById('gallery-cat-title').innerText = "INDEX OF /" + cat;
+        const grid = document.getElementById('gallery-grid');
+        grid.innerHTML = '';
+        (galleryImages[cat] || []).forEach((src, i) => {
+            const item = document.createElement('div');
+            item.className = 'gallery-rect';
+            item.innerHTML = `<img src="${src}" loading="lazy" style="width:100%;height:60px;object-fit:cover;"><div class="rect-name">IMG_${i+1}</div>`;
+            item.onclick = () => enlargeImage(src);
+            grid.appendChild(item);
+        });
+    }
+    function closeGalleryFolder() {
+        document.getElementById('gallery-root').style.display = 'flex';
+        document.getElementById('gallery-content').style.display = 'none';
+    }
+    function enlargeImage(src) {
+        playSfx('click');
+        const lb = document.getElementById('lightbox');
+        document.getElementById('lightbox-content').innerHTML = `<img src="${src}" style="max-width:100%; max-height:100%;">`;
+        lb.style.display = 'flex';
+    }
+
+    function toggleStart() {
+        playSfx('click');
+        const m = document.getElementById('start-menu');
+        m.style.display = m.style.display === 'flex' ? 'none' : 'flex';
+        if(m.style.display==='flex') { zIndex++; m.style.zIndex = zIndex + 1000; }
+    }
+
+    const bgCanvas = document.getElementById('bg-canvas');
+    const bgCtx = bgCanvas.getContext('2d');
+    let bw, bh;
+    window.addEventListener('resize', () => { bw = bgCanvas.width = window.innerWidth; bh = bgCanvas.height = window.innerHeight; });
+    window.dispatchEvent(new Event('resize'));
+    class Star {
+        constructor() { this.reset(); this.y = Math.random() * bh; }
+        reset() { this.x = Math.random() * bw; this.y = 0; this.z = Math.random() * 2 + 0.5; this.size = Math.random() * 1.5; }
+        update() { this.y += 0.2 * this.z; if (this.y > bh) this.reset(); }
+        draw() { bgCtx.fillStyle = `rgba(${starColor}, 0.5)`; bgCtx.fillRect(this.x, this.y, this.size, this.size); }
+    }
+    const stars = Array.from({length: 150}, () => new Star());
+    function animate() { bgCtx.clearRect(0,0,bw,bh); stars.forEach(s=>{s.update();s.draw();}); requestAnimationFrame(animate); }
+    animate();
+	
+	// --- THEME ENGINE (Missing Logic) ---
+    function applyTheme(name) {
+        // Update the CSS Data Attribute
+        if(name === 'cyber') document.body.removeAttribute('data-theme');
+        else document.body.setAttribute('data-theme', name);
+        
+        // Update Star Color based on theme for the background
+        if(name === 'polar') starColor = "0, 0, 0"; 
+        else if(name === 'paper') starColor = "50, 50, 50"; 
+        else if(name === 'matrix') starColor = "0, 255, 0"; 
+        else if(name === 'retro') starColor = "255, 200, 0"; 
+        else starColor = "255, 255, 255";
+    }
+
+    function cycleTheme() {
+        if(typeof playSfx === 'function') playSfx('click');
+        // Move to next theme index
+        currentTheme = (currentTheme + 1) % themes.length;
+        // Apply the new theme
+        applyTheme(themes[currentTheme]);
+        // Save preference
+        localStorage.setItem('nexus_theme', themes[currentTheme]);
+    }
+	
+    // Drag Logic
+    document.querySelectorAll('.window').forEach(win => {
+        const title = win.querySelector('.title-bar');
+        if(!title) return;
+        title.onmousedown = (e) => {
+            bringFront(win.id);
+            let sx = e.clientX - win.getBoundingClientRect().left;
+            let sy = e.clientY - win.getBoundingClientRect().top;
+            function move(ev) { win.style.left = ev.clientX - sx + 'px'; win.style.top = ev.clientY - sy + 'px'; }
+            document.addEventListener('mousemove', move);
+            document.onmouseup = () => { document.removeEventListener('mousemove', move); document.onmouseup = null; };
+        };
+    });
+
+	// Load Saved Theme on Startup
+    const savedT = localStorage.getItem('nexus_theme');
+    if(savedT) { 
+        currentTheme = themes.indexOf(savedT);
+        if(currentTheme === -1) currentTheme = 0;
+        applyTheme(savedT);
+    }
+	
+	// --- 1. FIXED CALCULATOR LOGIC ---
+    const calcDisplay = document.getElementById('calc-display');
+    const calcPad = document.getElementById('calc-pad');
+    let calcExpression = "";
+
+    // Layout for the buttons
+    const calcKeys = [
+        '7', '8', '9', '/',
+        '4', '5', '6', '*',
+        '1', '2', '3', '-',
+        'C', '0', '=', '+'
+    ];
+
+    // Generate buttons dynamically
+    if(calcPad) {
+        calcPad.innerHTML = ''; // Clear any existing
+        calcKeys.forEach(key => {
+            const btn = document.createElement('div');
+            btn.innerText = key;
+            // Styling directly in JS to ensure it looks good immediately
+            btn.style.cssText = "background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); color:#fff; font-family:'VT323'; font-size:1.5rem; display:flex; align-items:center; justify-content:center; cursor:pointer; border-radius:4px;";
+            
+            // Add specific colors for operators
+            if(['/', '*', '-', '+'].includes(key)) btn.style.borderColor = 'var(--accent-pink)';
+            if(key === '=') { btn.style.background = 'var(--accent-cyan)'; btn.style.color = '#000'; }
+
+            // Click Event
+            btn.onclick = () => {
+                playSfx('click');
+                if(key === 'C') {
+                    calcExpression = "";
+                    calcDisplay.innerText = "0";
+                } else if(key === '=') {
+                    try {
+                        const result = eval(calcExpression); 
+                        calcDisplay.innerText = result;
+                        calcExpression = result.toString();
+                    } catch {
+                        calcDisplay.innerText = "ERR";
+                        calcExpression = "";
+                    }
+                } else {
+                    if(calcExpression.length < 12) {
+                        calcExpression += key;
+                        calcDisplay.innerText = calcExpression;
+                    }
+                }
+            };
+            calcPad.appendChild(btn);
+        });
+    }
+
+    // --- 2. FIXED CLOCK (UTC+7) ---
+    function updateClock() {
+        // 1. Get current time in UTC
+        const now = new Date();
+        const utcTime = now.getTime() + (now.getTimezoneOffset() * 60000);
+        
+        // 2. Add 7 hours (Bangkok/Jakarta time)
+        const timeOffset = 7; 
+        const targetTime = new Date(utcTime + (3600000 * timeOffset));
+        
+        // 3. Format the Time (HH:MM:SS)
+        const timeStr = targetTime.toLocaleTimeString('en-US', { hour12: false });
+        
+        // 4. Format the Date (JAN 01 2024)
+        const dateStr = targetTime.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }).toUpperCase();
+
+        // 5. Update the Widget
+        if(document.getElementById('widget-time')) document.getElementById('widget-time').innerText = timeStr;
+        if(document.getElementById('widget-date')) document.getElementById('widget-date').innerText = dateStr;
+        
+        // 6. Update the Taskbar Clock (HH:MM)
+        const taskTime = targetTime.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+        if(document.getElementById('clock')) document.getElementById('clock').innerText = taskTime;
+    }
+    
+    // Restart the interval to use the new function
+    setInterval(updateClock, 1000);
+    updateClock(); // Run immediately
+</script>
+</body>
+</html>
+
+
+
